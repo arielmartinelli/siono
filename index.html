@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oferta Relámpago - ¡Aprovecha ya!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #121212; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 text-white">
+
+    <div class="max-w-md w-full glass rounded-3xl p-8 text-center shadow-2xl">
+        <div class="mb-6 overflow-hidden rounded-2xl h-48">
+            <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=600&q=80" 
+                 alt="Food" class="w-full h-full object-cover">
+        </div>
+
+        <h1 class="text-3xl font-bold mb-2 text-yellow-500 uppercase tracking-tighter">Oferta Relámpago</h1>
+        <p class="text-gray-400 mb-6">¡Quiero un si o un no! Esta oferta termina en:</p>
+
+        <div class="flex justify-center gap-4 text-2xl font-bold mb-8" id="countdown">
+            <div class="bg-yellow-500 text-black px-3 py-2 rounded-lg" id="min">00</div>
+            <div class="self-center">:</div>
+            <div class="bg-yellow-500 text-black px-3 py-2 rounded-lg" id="sec">00</div>
+        </div>
+
+        <button onclick="pedirPromocion()" 
+                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg">
+            ¡HACER CLIC AQUÍ!
+        </button>
+    </div>
+
+    <script>
+        // --- LÓGICA DEL CONTADOR (10 minutos de ejemplo) ---
+        let tiempo = 600; // segundos
+        const minEl = document.getElementById('min');
+        const secEl = document.getElementById('sec');
+
+        setInterval(() => {
+            if(tiempo <= 0) return;
+            tiempo--;
+            let m = Math.floor(tiempo / 60);
+            let s = tiempo % 60;
+            minEl.innerText = m < 10 ? "0"+m : m;
+            secEl.innerText = s < 10 ? "0"+s : s;
+        }, 1000);
+
+        // --- LÓGICA DE SWEET ALERT Y WHATSAPP ---
+        async function pedirPromocion() {
+            const { value: acepto } = await Swal.fire({
+                title: '¿Quieres recibir esta oferta?',
+                text: "Es por tiempo limitado",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: '¡Sí, la quiero!',
+                cancelButtonText: 'Después'
+            });
+
+            if (acepto) {
+                const { value: eleccion } = await Swal.fire({
+                    title: '¿Qué vas a elegir?',
+                    input: 'radio',
+                    inputOptions: {
+                        'Hamburguesa': 'Hamburguesa 🍔',
+                        'Empanadas': 'Empanadas 🥟'
+                    },
+                    inputValidator: (value) => {
+                        if (!value) return '¡Tenes que elegir una opción!';
+                    },
+                    confirmButtonText: 'Enviar pedido'
+                });
+
+                if (eleccion) {
+                    enviarWhatsApp(eleccion);
+                }
+            }
+        }
+
+        function enviarWhatsApp(opcion) {
+            const telefono = "5493516121498"; // Formato internacional
+            const mensaje = encodeURIComponent(`¡Hola! Quiero aprovechar la promo. Elegí: ${opcion}`);
+            window.open(`https://wa.me/${telefono}?text=${mensaje}`, '_blank');
+        }
+    </script>
+</body>
+</html>
